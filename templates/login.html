@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Sesión{% endblock %}
+
+
+<!-- Bloque de Mensajes del Sistema (Despedida) -->
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-info alert-dismissible fade show border-0 shadow-sm small py-2 mb-3" role="alert" style="font-family: 'Roboto', sans-serif;">
+      <i class="bi bi-info-circle-fill me-2 text-info"></i>
+      {{ message }}
+      <button type="submit" class="btn-close small pt-2.5" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white text-center">
+                    <h4>⚖️ Sistema de Notificaciones CEJ</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Usuario</label>
+                            <input type="text" name="username" id="username" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input type="password" name="password" id="password" class="form-control" required>
+                        </div>
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                Usuario o contraseña incorrectos
+                            </div>
+                        {% endif %}
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

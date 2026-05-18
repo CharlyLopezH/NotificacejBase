@@ -1,0 +1,55 @@
+
+/* 1. Forzar la tipografía Roboto y el tamaño de fuente en toda la tabla y sus celdas */
+table.table-custom-compact,
+table.table-custom-compact th,
+table.table-custom-compact td {
+    font-family: 'Roboto', sans-serif !important;
+    font-size: 9pt !important; /* Letra más pequeña */
+}
+
+
+/* 3. Forzar celdas más compactas reduciendo el padding de Bootstrap */
+table.table-custom-compact tbody td {
+    padding: 4px 6px !important;
+    vertical-align: middle !important;
+}
+
+/* 4. Suavizar el efecto hover al pasar el cursor sobre las filas */
+table.table-custom-compact.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.02) !important;
+    transition: background-color 0.15s ease;
+}
+
+
+/* Prueba de comunicación temporal */
+body {
+    background-color:whitesmoke !important; /* Esto pintará el fondo de color blanco-humo */
+}
+
+.navbar {
+    background-color: #4483c3 !important;
+}
+
+.table-responsive {
+    padding: 6px 8px !important;
+    vertical-align: middle !important;   
+    /* background-color: #3d648b !important; */
+    color: #4483c3 !important;
+    font-weight: 500 !important;
+    border-bottom: 2px solid #495057 !important;
+    text-transform: uppercase !important;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.5px !important;
+    padding: 8px 8px !important;
+}
+
+/* Conserva el fondo negro nativo de Bootstrap pero extiende sus propiedades */
+.table-dark th {
+    background-color: #3d648b;
+    font-family: 'Roboto', sans-serif !important;
+    font-size: 12 pt !important;      /* Tamaño letra para el encabezado */
+    font-weight: 500 !important;        /* Grosor medio nítido */
+    text-transform: uppercase !important;/* Forzar mayúsculas minimalistas */
+    letter-spacing: 0.5px !important;   /* Separación elegante entre letras */
+    padding: 8px 8px !important;        /* Compactar el alto del encabezado */
+}

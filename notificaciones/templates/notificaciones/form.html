@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">{{ titulo }}</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div class="row g-3">
+
+            <!-- Oficio / Memo -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                {{ form.oficio_memo.label }}
+              </label>
+              {{ form.oficio_memo }}
+              {% if form.oficio_memo.errors %}
+                <div class="text-danger small">{{ form.oficio_memo.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Notificador -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                {{ form.notificador.label }}
+              </label>
+              {{ form.notificador }}
+              {% if form.notificador.errors %}
+                <div class="text-danger small">{{ form.notificador.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Destinatario -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">
+                {{ form.destinatario.label }}
+              </label>
+              {{ form.destinatario }}
+              {% if form.destinatario.errors %}
+                <div class="text-danger small">{{ form.destinatario.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Expediente / Asunto -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">
+                {{ form.expediente_asunto.label }}
+              </label>
+              {{ form.expediente_asunto }}
+              {% if form.expediente_asunto.errors %}
+                <div class="text-danger small">{{ form.expediente_asunto.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Fecha Bitácora -->
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">
+                {{ form.fecha_bitacora.label }}
+              </label>
+              {{ form.fecha_bitacora }}
+            </div>
+
+            <!-- Fecha Acuse -->
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">
+                {{ form.fecha_acuse.label }}
+              </label>
+              {{ form.fecha_acuse }}
+            </div>
+
+            <!-- Fecha termino -->
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">
+                {{ form.fecha_termino.label }}
+              </label>
+              {{ form.fecha_termino }}
+            </div>
+
+            <!-- PDF Adjunto -->
+            <!-- <div class="col-md-4">
+              <label class="form-label fw-semibold">
+                {{ form.pdf_adjunto.label }}
+              </label>
+              {{ form.pdf_adjunto }}
+              {% if form.pdf_adjunto.errors %}
+                <div class="text-danger small">{{ form.pdf_adjunto.errors|join:", " }}</div>
+              {% endif %}
+              {% if object.pdf_adjunto %}
+                <div class="mt-1">
+                  <a href="{{ object.pdf_adjunto.url }}" target="_blank"
+                     class="text-danger small">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    Ver PDF actual
+                  </a>
+                </div>
+              {% endif %}
+            </div> -->
+
+    <!-- FILA 4 (NUEVA FILA ABAJO): Control de selección de PDF -->
+    <div class="row g-3 mb-4 border-top">
+      <div class="col-12">
+        <label for="{{ form.pdf_adjunto.id_for_label }}" class="form-label fw-medium text-dark">
+          <i class="bi bi-file-earmark-pdf text-danger me-1"></i> Adjuntar Documento PDF
+        </label>
+        {{ form.pdf_adjunto }}
+        <div class="form-text small text-muted">Seleccione el archivo digital correspondiente a esta notificación.</div>
+      </div>
+    </div>
+
+
+          </div><!-- /row -->
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-save"></i> Guardar
+            </button>
+            <a href="{% url 'notificaciones:lista_notificaciones' %}" class="btn btn-secondary">
+              Cancelar
+            </a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

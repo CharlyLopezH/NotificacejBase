@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block titulo %}Notificaciones{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-people"></i> Notificaciones</h1>
+        <a href="{% url 'notificaciones:crear_notificacion' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Nueva
+        </a>
+    </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Notificaciones</h2>
+    ...
+  </div>
+
+<!-- Buscador Estilizado -->
+<!-- APERTURA DEL FORMULARIO PRINCIPAL (Debe envolver a las dos columnas) -->
+<form method="GET" class="mb-4">
+  <div class="row g-2 align-items-center">
+    
+    <!-- 1. Columna del Selector de Registros -->
+    <div class="col-auto">
+      <div class="d-flex align-items-center bg-white border rounded px-2 py-1 shadow-sm">
+        <label for="per_page" class="form-label my-0 me-2 text-muted small text-nowrap">Mostrar:</label>
+        
+        <select name="per_page" id="per_page" class="form-select form-select-sm border-0 bg-transparent style-select" onchange="this.form.submit()">
+          <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
+          <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+          <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+          <option value="40" {% if per_page == 40 %}selected{% endif %}>40</option>
+          <option value="80" {% if per_page == 80 %}selected{% endif %}>80</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 2. Columna de la Barra de Búsqueda -->
+    <div class="col">
+      <div class="input-group shadow-sm">
+        <span class="input-group-text bg-white border-end-0">
+          <i class="bi bi-search text-muted"></i>
+        </span>
+        <input type="text" name="q" value="{{ q|default:'' }}"
+               class="form-control border-start-0 ps-0"
+               placeholder="Buscar por oficio, destinatario o asunto...">
+        
+        <button class="btn btn-primary px-4" type="submit">Buscar</button>
+        
+        {% if q %}
+          <a href="{% url 'notificaciones:lista_notificaciones' %}?per_page={{ per_page }}" class="btn btn-outline-danger d-flex align-items-center">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</form> <!-- CIERRE DEL FORMULARIO (Debe ir hasta aquí abajo) -->
+
+
+<!-- Contador de resultados -->
+{% if q %}
+  <p class="text-muted small mb-3">
+    Se encontraron <strong>{{ page_obj.paginator.count }}</strong> resultado(s) para "{{ q }}"
+  </p>
+{% endif %}
+
+
+
+<div class="table-responsive">
+  <table class="table table-hover table-sm align-middle table-custom-compact">
+    <thead class="table-dark">
+      <tr>
+        <th>#</th>
+        <th>Oficio/Memo</th>
+        <th>Situación</th>
+        <th>Destinatario</th>
+        <th>Notificador</th>
+        <th>F. Bitácora</th>
+        <th>F. Término</th>
+        <th>F. Acuse</th>
+        <th>PDF</th>
+        <th>Capturó</th>
+        <th class="text-center">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for notificacion in notificaciones %}
+      <tr>
+        <td>{{ notificacion.id }}</td>
+        <td>{{ notificacion.oficio_memo }}</td>
+        <td>
+            {% if notificacion.situacion %}
+            <span class="badge rounded-pill 
+             {% if notificacion.situacion|lower == 'asignada' %}bg-primary-subtle text-primary border border-primary-subtle
+             {% elif notificacion.situacion|lower == 'entregada' or notificacion.situacion|lower == 'entregada' %}bg-success-subtle text-success border border-success-subtle
+             {% elif notificacion.situacion|lower == 'pendiente' %}bg-warning-subtle text-warning-emphasis border border-warning-subtle
+             {% elif notificacion.situacion|lower == 'cancelado' or notificacion.situacion|lower == 'cancelada' %}bg-danger-subtle text-danger border border-danger-subtle
+             {% elif notificacion.situacion|lower == 'Vencida' or notificacion.situacion|lower == 'vencida' %}bg-danger border border-danger-subtle
+             {% else %}bg-secondary-subtle text-secondary border border-secondary-subtle{% endif %} px-2.5 py-1">
+             {{ notificacion.situacion }}
+            </span>
+            {% else %}
+            <span class="text-muted small">—</span>
+            {% endif %}
+        </td>
+        <!-- <td>{{ notificacion.situacion }}</td> -->
+        <td>{{ notificacion.destinatario }}</td>
+        <td>{{ notificacion.notificador.nombre_completo }}</td>
+        <td>{{ notificacion.fecha_bitacora|date:"d/m/Y"|default:"—" }}</td>
+        <td>{{ notificacion.fecha_termino|date:"d/m/Y"|default:"—" }}</td>
+        <td>{{ notificacion.fecha_acuse|date:"d/m/Y"|default:"—" }}</td>
+        <td>
+          {% if notificacion.pdf_adjunto %}
+            <a href="{{ notificacion.pdf_adjunto.url }}" target="_blank" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-file-earmark-pdf"></i>
+            </a>
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+        <td><small>{{ notificacion.capturo }}</small></td>
+        <td class="text-center">
+          <a href="{% url 'notificaciones:editar' notificacion.pk %}" class="btn btn-sm btn-warning">
+            <i class="bi bi-pencil"></i>
+          </a>
+          <a href="{% url 'notificaciones:eliminar' notificacion.pk %}" class="btn btn-sm btn-danger">
+            <i class="bi bi-trash"></i>
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <!-- Si la base de datos está vacía, DEBE verse este renglón por fuerza -->
+        <td colspan="9" class="text-center text-muted py-4">
+          No se encontraron notificaciones en el sistema.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  
+</div>
+
+</div> <!-- <-- Cierra el contenedor justo antes del final del block -->
+
+  <!-- Paginador Siempre Visible y Minimalista -->
+{% if page_obj.paginator.count > 1 %}
+<nav aria-label="Navegación de páginas" class="mt-4">
+  <ul class="pagination pagination-sm justify-content-center align-items-center gap-1">
+
+    <!-- Botón Primera Página -->
+    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+      <a class="page-link page-link-minimal"
+         href="?page=1{% if q %}&q={{ q }}{% endif %}&per_page={{ per_page }}" 
+         title="Primera página">
+        <i class="bi bi-chevron-double-left"></i>
+      </a>
+    </li>
+    
+    <!-- Botón Página Anterior -->
+    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+      <a class="page-link page-link-minimal"
+         href="?page={% if page_obj.has_previous %}{{ page_obj.previous_page_number }}{% else %}1{% endif %}{% if q %}&q={{ q }}{% endif %}&per_page={{ per_page }}" 
+         title="Anterior">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+    </li>
+
+    <!-- Indicador de Contexto Central (Texto Limpio) -->
+    <li class="page-item disabled mx-3 text-nowrap">
+      <span class="paginator-text">
+        página {{ page_obj.number }}  <span class="text-muted">/</span> {{ page_obj.paginator.num_pages }}
+        <span class="paginator-divider">|</span>
+        <span class="fw-normal text-secondary">{{ page_obj.paginator.count }} Registros </span>
+      </span>
+    </li>
+
+    <!-- Botón Página Siguiente -->
+    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+      <a class="page-link page-link-minimal"
+         href="?page={% if page_obj.has_next %}{{ page_obj.next_page_number }}{% else %}{{ page_obj.number }}{% endif %}{% if q %}&q={{ q }}{% endif %}&per_page={{ per_page }}" 
+         title="Siguiente">
+        <i class="bi bi-chevron-right"></i>
+      </a>
+    </li>
+    
+    <!-- Botón Última Página -->
+    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+      <a class="page-link page-link-minimal"
+         href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}&per_page={{ per_page }}" 
+         title="Última página">
+        <i class="bi bi-chevron-double-right"></i>
+      </a>
+    </li>
+
+  </ul>
+</nav>
+{% endif %}
+
+
+{% endblock %}
+html<style>
+  .style-select {
+    width: auto !important;
+    padding-right: 2rem !important;
+    cursor: pointer;
+  }
+</style>
